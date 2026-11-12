@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Melhorias do Setor de Solda</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#141416;--card:#1f1f23;--line:#33333a;--tx:#f2f2f4;--mut:#9a9aa5;
+--estudo:#9B5DE5;--andamento:#FFC21A;--final:#4FC3F7;--p1:#E80020;--p2:#FF8A1F;--p3:#8a8a95;--flam:#F2706E;
+color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.4}
+header{padding:16px 14px 8px}
+h1{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:30px;margin:0;letter-spacing:.3px}
+h1 span{color:var(--flam)}
+.sub{color:var(--mut);font-size:13px;margin-top:2px}
+.tabs{display:flex;gap:8px;padding:8px 14px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+.tab{flex:1;border:2px solid var(--line);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 4px;font:inherit;text-align:center;cursor:pointer}
+.tab b{display:block;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:24px;line-height:1}
+.tab small{font-size:12px;color:var(--mut)}
+.tab.on{color:#111}
+.tab.on small{color:#111}
+.tab[data-s="estudo"].on{background:var(--estudo);border-color:var(--estudo)}
+.tab[data-s="andamento"].on{background:var(--andamento);border-color:var(--andamento)}
+.tab[data-s="final"].on{background:var(--final);border-color:var(--final)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 14px 10px}
+.chip{flex:none;border:1px solid var(--line);background:transparent;color:var(--mut);border-radius:20px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+.chip.on{background:var(--flam);border-color:var(--flam);color:#1a1a1a;font-weight:600}
+main{padding:0 14px 90px;display:grid;gap:10px}
+.card{background:var(--card);border-radius:12px;padding:12px 12px 10px;border-left:6px solid var(--c)}
+.card h3{margin:0 0 4px;font-size:16px}
+.card p{margin:0 0 8px;color:#c9c9d1;font-size:14px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;font-size:12px}
+.badge{border-radius:6px;padding:2px 8px;background:#2b2b31;color:var(--mut)}
+.badge.p{color:#fff;font-weight:600}
+.p1{background:var(--p1)}.p2{background:var(--p2);color:#1a1a1a!important}.p3{background:var(--p3);color:#111!important}
+.acts{display:flex;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:#2b2b31;color:var(--tx);border-radius:8px;padding:7px 11px;font:inherit;font-size:13px;cursor:pointer}
+.btn.go{background:var(--c);border-color:var(--c);color:#111;font-weight:600}
+.sp{flex:1}
+.del{color:var(--flam)}
+textarea{width:100%;background:#17171a;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:13px;margin-bottom:8px;resize:vertical}
+.empty{color:var(--mut);text-align:center;padding:30px 10px}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--p1);color:#fff;border:0;border-radius:28px;padding:14px 20px;font:inherit;font-weight:700;box-shadow:0 4px 14px #0008;cursor:pointer}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:flex-end;z-index:10}
+.modal.show{display:flex}
+.sheet{background:var(--card);width:100%;border-radius:16px 16px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;max-height:90%;overflow:auto}
+.sheet input,.sheet select{background:#17171a;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;width:100%}
+.sheet h2{margin:0;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:24px}
+.row{display:flex;gap:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Melhorias do <span>Setor de Solda</span></h1>
+  <div class="sub">Ideias para a diretoria: do estudo até a conclusão</div>
+</header>
+<div class="tabs" id="tabs"></div>
+<div class="chips" id="chips"></div>
+<main id="list"></main>
+<button class="fab" id="add">+ Nova ideia</button>
+
+<div class="modal" id="modal">
+  <div class="sheet">
+    <h2>Nova ideia</h2>
+    <input id="nt" placeholder="Título da ideia">
+    <div class="row">
+      <select id="nc"></select>
+      <select id="np"><option value="1">Prioridade 1</option><option value="2" selected>Prioridade 2</option><option value="3">Prioridade 3</option></select>
+    </div>
+    <div class="row">
+      <select id="ni"><option>Impacto alto</option><option>Impacto médio</option><option>Impacto baixo</option></select>
+      <select id="ne"><option>Esforço baixo</option><option>Esforço médio</option><option>Esforço alto</option></select>
+    </div>
+    <textarea id="nd" rows="3" placeholder="Descrição: problema e solução"></textarea>
+    <div class="row"><button class="btn sp" id="cancel">Cancelar</button><button class="btn go sp" id="save" style="--c:var(--flam)">Salvar ideia</button></div>
+  </div>
+</div>
+
+<script>
+var ST=[{k:"estudo",n:"Em estudo",c:"var(--estudo)"},{k:"andamento",n:"Em andamento",c:"var(--andamento)"},{k:"final",n:"Finalizado",c:"var(--final)"}];
+var CATS=["Setup","Qualidade","Produtividade","Manutenção","Pessoas"];
+var KEY="melhorias-solda-v1";
+function I(t,c,p,i,e,d){return{t:t,c:c,p:p,i:i,e:e,d:d,s:"estudo",n:""}}
+var BASE=[
+I("Reserva de embalagens com ponto de pedido","Produtividade",1,"Impacto alto","Esforço baixo","Estoque mínimo e ponto de pedido para acabar com a falta de embalagem e o uso de embalagem molhada."),
+I("Carrinho de setup padronizado","Setup",1,"Impacto alto","Esforço baixo","Chaves, eletrodos, calibres e peça-padrão identificados em um carrinho por máquina."),
+I("Registro de paradas com Pareto","Manutenção",1,"Impacto alto","Esforço baixo","Registrar cada parada por código (o que, quanto tempo, quem resolveu) e atacar as 3 maiores causas por mês."),
+I("SMED nas trocas de eletrodo e dispositivo","Setup",2,"Impacto alto","Esforço médio","Separar o que se prepara com a máquina rodando do que exige parada, reduzindo o tempo de setup."),
+I("Troca de eletrodo por contagem de pontos","Setup",2,"Impacto médio","Esforço baixo","Definir a vida útil do eletrodo pelo número de pontos, com registro simples."),
+I("Peça-padrão OK/NG no posto","Qualidade",2,"Impacto médio","Esforço baixo","Exemplo visual de peça boa e peça com defeito ao lado de cada posto."),
+I("Checklist de início de turno nas 18 máquinas","Qualidade",2,"Impacto alto","Esforço médio","Validação rápida dos parâmetros críticos (corrente, tempo, força) com assinatura digital."),
+I("Quadro hora a hora","Produtividade",2,"Impacto médio","Esforço baixo","Planejado × realizado × motivo da parada, com os 5 principais motivos virando ação."),
+I("Manutenção autônoma (check de 5 minutos)","Manutenção",2,"Impacto alto","Esforço médio","Operador limpa, inspeciona mangueiras de água e cabos, confere aperto e anota."),
+I("Ensaio destrutivo com frequência definida","Qualidade",2,"Impacto médio","Esforço médio","Histórico por máquina para enxergar a tendência antes do problema aparecer."),
+I("Abastecimento por mizusumashi ou kanban de caixas","Produtividade",2,"Impacto médio","Esforço médio","O operador não sai do posto atrás de material ou embalagem."),
+I("Área coberta para peças prontas","Produtividade",2,"Impacto médio","Esforço médio","Proteger as peças da umidade e evitar oxidação."),
+I("Estoque crítico de peças de reposição","Manutenção",2,"Impacto médio","Esforço médio","Cabos, porta-eletrodos e itens de resfriamento definidos pelo histórico de falhas."),
+I("Matriz de habilidades dos operadores","Pessoas",3,"Impacto médio","Esforço baixo","Quem opera qual máquina, para cobrir faltas sem derrubar a produção."),
+I("Treinamento de 10 minutos no posto","Pessoas",3,"Impacto médio","Esforço baixo","Lição de um ponto sobre os defeitos mais comuns."),
+I("Programa de sugestões dos operadores","Pessoas",3,"Impacto médio","Esforço baixo","Reconhecimento mensal da melhor ideia."),
+I("Torno próprio para facear eletrodos","Produtividade",3,"Impacto alto","Esforço alto","Facear os eletrodos no próprio setor, sem depender da ferramentaria. Precisa de investimento."),
+I("Poka-yoke ou visão para item faltando","Qualidade",3,"Impacto alto","Esforço alto","Sensor, gabarito ou sistema de visão que impede a peça de seguir se faltar porca ou parafuso.")
+];
+var data,cur="estudo",cat="Todas";
+function load(){try{var r=localStorage.getItem(KEY);if(r){data=JSON.parse(r);return}}catch(e){}data=JSON.parse(JSON.stringify(BASE))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function color(k){return ST.filter(function(x){return x.k===k})[0].c}
+function render(){
+  var t="";ST.forEach(function(s){var n=data.filter(function(x){return x.s===s.k}).length;
+    t+='<button class="tab'+(cur===s.k?" on":"")+'" data-s="'+s.k+'"><b>'+n+'</b><small>'+s.n+'</small></button>'});
+  document.getElementById("tabs").innerHTML=t;
+  var ch="";["Todas"].concat(CATS).forEach(function(c){ch+='<button class="chip'+(cat===c?" on":"")+'" data-c="'+c+'">'+c+'</button>'});
+  document.getElementById("chips").innerHTML=ch;
+  var items=data.map(function(x,i){x.id=i;return x}).filter(function(x){return x.s===cur&&(cat==="Todas"||x.c===cat)});
+  items.sort(function(a,b){return a.p-b.p});
+  var h="";
+  items.forEach(function(x){
+    var si=ST.map(function(s){return s.k}).indexOf(x.s);
+    h+='<div class="card" style="--c:'+color(x.s)+'"><h3>'+esc(x.t)+'</h3>'+
+    '<div class="meta"><span class="badge p p'+x.p+'">Prioridade '+x.p+'</span><span class="badge">'+esc(x.c)+'</span><span class="badge">'+esc(x.i)+'</span><span class="badge">'+esc(x.e)+'</span></div>'+
+    '<p>'+esc(x.d)+'</p>'+
+    '<textarea rows="2" placeholder="Anotações e andamento..." data-n="'+x.id+'">'+esc(x.n||"")+'</textarea>'+
+    '<div class="acts">'+(si>0?'<button class="btn" data-m="'+x.id+'" data-d="-1">‹ '+ST[si-1].n+'</button>':'')+
+    '<span class="sp"></span><button class="btn del" data-x="'+x.id+'">Excluir</button>'+
+    (si<2?'<button class="btn go" data-m="'+x.id+'" data-d="1">'+ST[si+1].n+' ›</button>':'')+'</div></div>'});
+  document.getElementById("list").innerHTML=h||'<div class="empty">Nenhuma ideia aqui ainda. Mova uma ideia de outra aba ou toque em Nova ideia.</div>'}
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.s){cur=b.dataset.s;render()}
+  else if(b.dataset.c){cat=b.dataset.c;render()}
+  else if(b.dataset.m){var x=data[+b.dataset.m],ks=ST.map(function(s){return s.k});x.s=ks[ks.indexOf(x.s)+(+b.dataset.d)];save();render()}
+  else if(b.dataset.x){if(confirm("Excluir esta ideia?")){data.splice(+b.dataset.x,1);save();render()}}
+});
+document.addEventListener("change",function(e){if(e.target.dataset.n!==undefined){data[+e.target.dataset.n].n=e.target.value;save()}});
+var md=document.getElementById("modal");
+document.getElementById("nc").innerHTML=CATS.map(function(c){return"<option>"+c+"</option>"}).join("");
+document.getElementById("add").onclick=function(){md.classList.add("show")};
+document.getElementById("cancel").onclick=function(){md.classList.remove("show")};
+document.getElementById("save").onclick=function(){
+  var t=document.getElementById("nt").value.trim();if(!t){document.getElementById("nt").focus();return}
+  data.push({t:t,c:document.getElementById("nc").value,p:+document.getElementById("np").value,i:document.getElementById("ni").value,e:document.getElementById("ne").value,d:document.getElementById("nd").value.trim(),s:"estudo",n:""});
+  document.getElementById("nt").value="";document.getElementById("nd").value="";
+  md.classList.remove("show");cur="estudo";cat="Todas";save();render()};
+load();render();
+</script>
+</body>
+</html>
